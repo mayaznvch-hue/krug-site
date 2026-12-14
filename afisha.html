@@ -63,7 +63,7 @@
 <div class="bar"><div class="wrap" id="chips">
   <button class="chip on" data-f="all">Все</button>
   <button class="chip" data-f="free">Бесплатно</button>
-  <button class="chip" data-f="wk">Эти выходные</button>
+  <button class="chip" data-f="wk">Эта неделя</button>
   <span class="sep"></span>
 </div></div>
 
@@ -95,21 +95,40 @@
 <script src="k.js"></script>
 <script>
 const L=document.getElementById('list'),chips=document.getElementById('chips');
-const clubs=[...new Set(KRUG.events.map(e=>e.club))];
-clubs.forEach(c=>chips.insertAdjacentHTML('beforeend',`<button class="chip" data-f="c:${c}">${c}</button>`));
+const WD=["ВС","ПН","ВТ","СР","ЧТ","ПТ","СБ"],POS=["","alt","blue"];
+let EV=KRUG.events;
+function fromApi(e,i){ // формат /api/app/public → формат карточки
+  const z=new Date(new Date(e.starts_at).toLocaleString("en-US",{timeZone:"Europe/Moscow"}));
+  const p=n=>String(n).padStart(2,'0');
+  return {id:e.id,title:e.name,club:e.club,d:`${z.getFullYear()}-${p(z.getMonth()+1)}-${p(z.getDate())}`,wd:WD[z.getDay()],t:`${p(z.getHours())}:${p(z.getMinutes())}`,
+    ts:+new Date(e.starts_at),price:e.price,left:e.booking_open?e.remaining:0,limit:e.capacity,
+    lineup:(e.lineup||"").split(/[,\n·]+/).map(x=>x.trim()).filter(Boolean).slice(0,6),poster:POS[i%3]};
+}
+function chipsRender(){
+  chips.querySelectorAll('[data-f^="c:"]').forEach(x=>x.remove());
+  [...new Set(EV.map(e=>e.club))].forEach(c=>chips.insertAdjacentHTML('beforeend',`<button class="chip" data-f="c:${c}">${c}</button>`));
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function soon(e){const t=e.ts||+new Date(e.d+"T"+e.t+":00+03:00"),n=Date.now();return t>n-12*36e5&&t<n+7*864e5}
 function render(f){
-  const ev=KRUG.events.filter(e=>f=='all'||(f=='free'&&!e.price)||(f=='wk'&&['2026-12-18','2026-12-19'].includes(e.d))||(f=='c:'+e.club));
+  const ev=EV.filter(e=>f=='all'||(f=='free'&&!e.price)||(f=='wk'&&soon(e))||(f=='c:'+e.club));
   L.innerHTML=ev.map(e=>`<article class="ev ${e.left?"":"full"}">
     <div class="dt"><b>${String(KRUG.day(e)).padStart(2,'0')}</b><span>${e.wd} · ${e.t}</span></div>
-    <div><h3>${e.title}</h3><div class="meta">${e.club} · ${KRUG.price(e)}</div></div>
-    <div class="lu">${e.lineup.map(x=>`<span>${x}</span>`).join('')}</div>
-    <div class="act">${e.left?`<span class="left">Осталось ${e.left} из ${e.limit}</span><a class="btn sm" href="${KRUG.bot}" target="_blank" rel="noopener">Иду</a>`:`<span class="left out">Все места заняты</span><span class="btn sm off">Мест нет</span>`}</div>
+    <div><h3>${esc(e.title)}</h3><div class="meta">${esc(e.club)} · ${KRUG.date(e)} · ${KRUG.price(e)}</div></div>
+    <div class="lu">${e.lineup.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    <div class="act">${e.left?`<span class="left">Осталось ${e.left} из ${e.limit}</span><a class="btn sm" href="${KRUG.bot}" target="_blank" rel="noopener">Иду</a>`:`<span class="left out">Мест нет</span><span class="btn sm off">Мест нет</span>`}</div>
     <div class="poster ${e.poster}"></div>
   </article>`).join('');
   document.getElementById('cnt').textContent=String(ev.length).padStart(2,'0');
   document.getElementById('empty').style.display=ev.length?'none':'block';
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==b));render(b.dataset.f)});
-render('all');
+chipsRender();render('all');
+fetch(KRUG.api+"/api/app/public",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
+  const ev=(d.events||[]).filter(e=>!e.canceled).map(fromApi);
+  if(!ev.length)return;
+  EV=ev;chipsRender();chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f=='all'));render('all');
+  document.documentElement.dataset.live="1";
+}).catch(()=>{});
 </script>
 </body></html>

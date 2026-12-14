@@ -2,6 +2,7 @@
 window.KRUG = {
   bot: "https://t.me/KRUG_LOYALTY_bot",
   app: "https://krug.sadovniki.online/app",
+  api: "https://krug.sadovniki.online",
   // пример афиши (на живом сайте – GET /api/app/public → events)
   events: [
     {id:1,title:"Ночь длинных сетов",club:"Кочевники",d:"2026-12-18",wd:"ПТ",t:"23:00",price:0,left:120,limit:200,lineup:["Useless Colour","Fines","Quo"],poster:""},
