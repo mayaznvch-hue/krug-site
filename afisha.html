@@ -79,7 +79,7 @@
       <p class="muted" style="max-width:26em">Кнопка «Иду» открывает бота – там выбираешь вечеринку и берёшь QR. Один билет на событие, проверка – с 2 часов до начала. Цена в карточке – оплата на входе, если клуб её берёт.</p>
     </div>
     <div class="tk">
-      <div class="cap">Ночь длинных сетов · 18 дек</div>
+      <div class="cap" id="tk-cap">Ночь длинных сетов · 18 дек</div>
       <div class="qr" data-seed="11"></div>
       <div style="display:flex;justify-content:space-between;align-items:center"><code>7K2M</code><span class="cap" style="color:var(--ac2)">Активен</span></div>
     </div>
@@ -129,6 +129,7 @@ fetch(KRUG.api+"/api/app/public",{cache:"no-store"}).then(r=>r.ok?r.json():Promi
   if(!ev.length)return;
   EV=ev;chipsRender();chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f=='all'));render('all');
   document.documentElement.dataset.live="1";
+  const f=ev.find(e=>e.left)||ev[0],c=document.getElementById("tk-cap");if(c)c.textContent=f.title+" · "+KRUG.day(f)+" "+KRUG.months[+f.d.slice(5,7)-1].slice(0,3);
 }).catch(()=>{});
 </script>
 </body></html>
