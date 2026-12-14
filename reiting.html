@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рейтинг клубов KRUG – куда возвращаются</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2307080d%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2710%27 fill=%27none%27 stroke=%27%234d74ff%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%234d74ff%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#07080d">
+<meta name="description" content="KRUG – клубный пропуск в Telegram: афиша, QR-билет и ранг постоянного гостя.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="k.css">
+<style>
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;padding:clamp(56px,8vw,110px) 0 clamp(40px,5vw,64px)}
+@media (max-width:900px){.intro{grid-template-columns:1fr}}
+.podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:end}
+.pd{position:relative;border-radius:28px;background:var(--panel);border:1px solid var(--line);padding:24px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.pd .ring{position:relative;width:100%;aspect-ratio:1;margin:8px 0 18px}
+.pd .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pd .ring .v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,5vw,72px);font-weight:300;letter-spacing:-.06em}
+.pd .ring .v small{font-size:.38em;color:var(--muted)}
+.pd h3{font-size:clamp(24px,2.4vw,34px)}
+.pd .pl{position:absolute;top:20px;left:24px;font-size:12px;letter-spacing:.2em;color:var(--muted)}
+.pd.first{background:radial-gradient(circle at 82% 18%,#8fa8ff55,transparent 46%),linear-gradient(140deg,#2f5bff,#1f3fd6 55%,#16246b);border:0;min-height:520px}
+.pd.first .pl,.pd.first .muted{color:#dbe3ffcc}
+.pd:not(.first){min-height:440px}
+@media (max-width:820px){.podium{grid-template-columns:1fr}.pd.first{order:-1;min-height:0}.pd:not(.first){min-height:0}.pd .ring{width:60%}}
+.arc{transition:stroke-dasharray 1.8s var(--ease)}
+.tbl{margin:clamp(56px,8vw,100px) 0 40px}
+.tr{display:grid;grid-template-columns:60px 1.3fr 1fr 1fr 2fr;gap:20px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.tr.h{color:var(--dim);font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:14px 0}
+.tr .n{color:var(--dim);font-size:14px}
+.tr b{font-weight:400;font-size:20px}
+.tr .num{font-variant-numeric:tabular-nums;color:#c9cdd8}
+.meter{height:6px;border-radius:99px;background:#ffffff12;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ac);width:0;transition:width 1.4s var(--ease)}
+.tr .pc{font-size:20px;font-weight:300;min-width:3em;text-align:right}
+.mtr{display:flex;align-items:center;gap:14px}
+.mtr .meter{flex:1}
+@media (max-width:820px){.tr{grid-template-columns:36px 1fr auto}.tr .num,.tr.h span:nth-child(3),.tr.h span:nth-child(4){display:none}.tr .mtr{grid-column:2/-1}}
+.method{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:0 0 clamp(80px,10vw,130px)}
+.method>div{border-top:1px solid var(--line2);padding-top:18px}
+.method b{display:block;font-weight:300;font-size:44px;letter-spacing:-.05em;margin:8px 0}
+.method p{color:var(--muted);font-size:14px}
+@media (max-width:820px){.method{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="hdr"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mark"></span>KRUG</a>
+  <nav class="nav"><a href="afisha.html">Афиша</a><a class="on" href="#">Рейтинг</a><a href="kluby.html">Клубам</a></nav>
+  <a class="btn sm" data-tg>Открыть бота</a>
+</div></header>
+
+<main class="wrap">
+  <section class="intro">
+    <div><p class="eyebrow">Рейтинг клубов · декабрь</p><h1 class="h-l" style="margin-top:16px">Куда<br>возвращаются</h1></div>
+    <p class="lead">Не лайки и не отзывы. Считаем долю гостей, которые пришли в клуб хотя бы второй раз по подтверждённому QR.</p>
+  </section>
+  <section class="podium" id="podium"></section>
+
+  <section class="tbl rv">
+    <div class="tr h"><span>№</span><span>Клуб</span><span>Гостей</span><span>Вернулись</span><span>Возвращаемость</span></div>
+    <div id="rows"></div>
+  </section>
+
+  <section class="method rv">
+    <div><span class="cap">Гость</span><b>1 визит</b><p>Первый подтверждённый вход по QR в клуб.</p></div>
+    <div><span class="cap">Вернулся</span><b>2+ визита</b><p>Гость пришёл в тот же клуб ещё раз.</p></div>
+    <div><span class="cap">Рейтинг</span><b>Вернулись ÷ гости</b><p>Брони без визита в рейтинг не идут.</p></div>
+  </section>
+</main>
+
+<footer class="ftr"><div class="wrap">
+  <div><a class="logo" href="index.html" style="color:var(--text)"><span class="mark"></span>KRUG</a><p style="margin-top:16px;max-width:22em">Данные – из визитов, подтверждённых на входе. Цифры на макете – пример.</p></div>
+  <div><h4>Гостям</h4><a href="afisha.html">Афиша</a><a data-tg>Бот</a></div>
+  <div><h4>Клубам</h4><a href="kluby.html">Подключить клуб</a></div>
+  
+</div></footer>
+<script src="k.js"></script>
+<script>
+const cs=[...KRUG.clubs].sort((a,b)=>KRUG.rate(b)-KRUG.rate(a)),R=46,C=2*Math.PI*R;
+const ring=(p,col,bg)=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="${bg}" stroke-width="3"/><circle class="arc" data-p="${p}" cx="50" cy="50" r="${R}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 ${C}"/></svg>`;
+const card=(c,i)=>`<div class="pd ${i==0?'first':''} rv"><span class="pl">0${i+1}</span>
+  <div class="ring">${ring(KRUG.rate(c),i==0?'#fff':'#4d74ff',i==0?'#ffffff2e':'#ffffff12')}<div class="v">${KRUG.rate(c)}<small>%</small></div></div>
+  <div><h3>${c.name}</h3><p class="muted" style="font-size:14px;margin-top:6px">${c.returned} из ${c.guests} гостей вернулись</p></div></div>`;
+document.getElementById('podium').innerHTML=card(cs[1],1)+card(cs[0],0)+card(cs[2],2);
+document.getElementById('rows').innerHTML=cs.map((c,i)=>`<div class="tr"><span class="n">${String(i+1).padStart(2,'0')}</span><b>${c.name}</b><span class="num">${c.guests}</span><span class="num">${c.returned}</span><div class="mtr"><div class="meter"><i data-w="${KRUG.rate(c)}"></i></div><span class="pc">${KRUG.rate(c)}%</span></div></div>`).join('');
+const go=()=>{document.querySelectorAll('.arc').forEach(a=>a.style.strokeDasharray=(C*a.dataset.p/100)+' '+C);document.querySelectorAll('.meter i').forEach(m=>m.style.width=m.dataset.w+'%')};
+setTimeout(go,300);
+</script>
+</body></html>
